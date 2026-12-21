@@ -1,0 +1,97 @@
+PC-001018 Independent Certified Verification
+=== THEOREM 1: Convex-Coordinate Reformulation & Komoltsev-Kurkela Theory ===
+  Exact rational check (r=1): u_c=3, Q_max=3, Q unimodal (39/39 strict steps), smooth & jump witnesses verified
+  Exact rational check (r=3/2): u_c=[12.999999, 13.000001], Q_max=[12.999999, 13.000001]
+  Two-sided [r1=1, r2=2] (gamma=1/2): u_bot=u_top=4, I_bot=[21.666666, 21.666667], I_top=[28.666666, 28.666667]
+  THEOREM 1 PASS
+=== THEOREM 2: Cold pQCD Benchmark (mu_Q=mu_S=0), N3LO Soft & Certified Envelope ===
+  alpha_s(2.0 GeV, 2-loop, Lambda=0.378 GeV) = [0.299447, 0.299448]
+  O(alpha_s) 1-loop c_s^2 < 1/3 verified on all checked (mu_B, X) points
+  Nf=3 massless X=1: mu_0=[2.213658, 2.213659] GeV, n_B(2.6)=[3.3105, 3.3106] fm^-3, c_s^2(2.6)=[0.145517, 0.145518], p_int(2.6)=[641.734, 641.735] MeV/fm^3
+  Nf=3 massless X=2: mu_0=[1.238030, 1.238031] GeV, n_B(2.6)=[5.9474, 5.9475] fm^-3, c_s^2(2.6)=[0.294214, 0.294215], p_int(2.6)=[3155.561, 3155.564] MeV/fm^3
+  Nf=3 massless X=4: mu_0=[0.680893, 0.680894] GeV, n_B(2.6)=[6.6457, 6.6458] fm^-3, c_s^2(2.6)=[0.315986, 0.315987], p_int(2.6)=[4042.713, 4042.717] MeV/fm^3
+  N3LO soft bracket min (1-sigma box) = [0.264478, 0.267260], (5-sigma box) = [0.258914, 0.272824]
+  Lambda_h^PMS / m_E = [0.274824, 0.274914]
+  N3LO soft shift (2.6 GeV, X=1, PMS, 1-sigma) = [700.434, 707.802] MeV/fm^3
+  N3LO soft shift (2.6 GeV, X=2, PMS, 1-sigma) = [93.220, 94.201] MeV/fm^3
+  N3LO soft shift (2.6 GeV, X=4, PMS, 1-sigma) = [33.354, 33.706] MeV/fm^3
+  --- Komoltsev-Kurkela (2022) Table I Anchors: Envelope Summary ---
+  (soft ,X=1): mu_c=[2259.90, 2259.91] MeV, Q_max=[11130.30, 11130.32] MeV/fm^3, n_max(mu_L)/n_s=[4.8322, 4.8323], c2_min=[0.3242, 0.3243]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[11.2085, 11.2086]%  5n_s:[62.7678, 62.7679]%  10n_s:[93.1173, 93.1174]%
+  (soft ,X=2): mu_c=[1976.58, 1976.59] MeV, Q_max=[9010.30, 9010.32] MeV/fm^3, n_max(mu_L)/n_s=[7.9179, 7.9180], c2_min=[0.2991, 0.2992]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[30.8646, 30.8647]%  5n_s:[74.3569, 74.3570]%  10n_s:[93.2002, 93.2003]%
+  (soft ,X=4): mu_c=[1926.27, 1926.28] MeV, Q_max=[9128.30, 9128.32] MeV/fm^3, n_max(mu_L)/n_s=[8.8732, 8.8733], c2_min=[0.3226, 0.3227]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[35.0288, 35.0289]%  5n_s:[76.4003, 76.4004]%  10n_s:[93.5823, 93.5824]%
+  (stiff,X=1): mu_c=[2258.81, 2258.82] MeV, Q_max=[11130.95, 11130.96] MeV/fm^3, n_max(mu_L)/n_s=[4.9090, 4.9091], c2_min=[0.3190, 0.3191]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[12.8622, 12.8623]%  5n_s:[63.9688, 63.9689]%  10n_s:[93.2943, 93.2944]%
+    mu_B=1.0 GeV: n in [0.1799, 0.8079] fm^-3, p in [7.45, 21.02] MeV/fm^3
+    mu_B=1.2 GeV: n in [0.2159, 1.0318] fm^-3, p in [47.04, 197.71] MeV/fm^3
+    mu_B=1.4 GeV: n in [0.2519, 1.3068] fm^-3, p in [93.83, 406.52] MeV/fm^3
+    mu_B=1.6 GeV: n in [0.2879, 1.6657] fm^-3, p in [147.82, 647.45] MeV/fm^3
+    mu_B=1.8 GeV: n in [0.3239, 2.1733] fm^-3, p in [209.01, 920.51] MeV/fm^3
+    mu_B=2.0 GeV: n in [0.3599, 2.9806] fm^-3, p in [277.39, 1225.70] MeV/fm^3
+  (stiff,X=2): mu_c=[1975.69, 1975.70] MeV, Q_max=[9010.95, 9010.96] MeV/fm^3, n_max(mu_L)/n_s=[8.0456, 8.0457], c2_min=[0.2993, 0.2994]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[32.9115, 32.9116]%  5n_s:[75.3563, 75.3564]%  10n_s:[93.4490, 93.4491]%
+    mu_B=1.0 GeV: n in [0.1799, 1.3249] fm^-3, p in [7.45, 32.19] MeV/fm^3
+    mu_B=1.2 GeV: n in [0.2159, 1.7035] fm^-3, p in [47.04, 321.76] MeV/fm^3
+    mu_B=1.4 GeV: n in [0.2519, 2.1754] fm^-3, p in [93.83, 663.99] MeV/fm^3
+    mu_B=1.6 GeV: n in [0.2879, 2.8002] fm^-3, p in [147.82, 1058.87] MeV/fm^3
+    mu_B=1.8 GeV: n in [0.3239, 3.6962] fm^-3, p in [209.01, 1506.39] MeV/fm^3
+    mu_B=2.0 GeV: n in [0.5064, 4.9770] fm^-3, p in [388.92, 2006.57] MeV/fm^3
+  (stiff,X=4): mu_c=[1925.46, 1925.47] MeV, Q_max=[9128.95, 9128.96] MeV/fm^3, n_max(mu_L)/n_s=[9.0167, 9.0168], c2_min=[0.3229, 0.3230]
+    excl areas: 2n_s:0.0000%(exact)  3n_s:[37.0839, 37.0840]%  5n_s:[77.3523, 77.3524]%  10n_s:[93.8389, 93.8390]%
+    mu_B=1.0 GeV: n in [0.1799, 1.4850] fm^-3, p in [7.45, 35.64] MeV/fm^3
+    mu_B=1.2 GeV: n in [0.2159, 1.9115] fm^-3, p in [47.04, 360.17] MeV/fm^3
+    mu_B=1.4 GeV: n in [0.2519, 2.4443] fm^-3, p in [93.83, 743.70] MeV/fm^3
+    mu_B=1.6 GeV: n in [0.2879, 3.1514] fm^-3, p in [147.82, 1186.24] MeV/fm^3
+    mu_B=1.8 GeV: n in [0.3239, 4.1677] fm^-3, p in [209.01, 1687.78] MeV/fm^3
+    mu_B=2.0 GeV: n in [0.8333, 5.2847] fm^-3, p in [637.61, 2248.33] MeV/fm^3
+  --- Pure Vacuum-Anchored (mu_Q=mu_S=0, zero CET input) ---
+  vac X=2: mu_c=[2000.25, 2000.26] MeV, Q_max=[9152.22, 9152.23] MeV/fm^3
+    mu_B=1.0 GeV: p in [0.00, 466.80] MeV/fm^3
+    mu_B=1.5 GeV: p in [0.00, 1050.30] MeV/fm^3
+    mu_B=2.0 GeV: p in [0.00, 1867.20] MeV/fm^3
+  vac X=4: mu_c=[1896.50, 1896.51] MeV, Q_max=[9193.43, 9193.45] MeV/fm^3
+    mu_B=1.0 GeV: p in [0.00, 598.04] MeV/fm^3
+    mu_B=1.5 GeV: p in [0.00, 1345.58] MeV/fm^3
+    mu_B=2.0 GeV: p in [515.37, 2392.15] MeV/fm^3
+  THEOREM 2 PASS
+=== THEOREM 3: Exact Analysis of jobs/PC-1018 Synthetic ODE Model ===
+  task 0 (z=0.5, w=0.09): P_causal = [0.729252, 0.730241]
+  task 1 (z=1.5, w=0.17): P_causal = [0.728649, 0.729544]
+  task 2 (z=2.5, w=0.25): P_causal = [0.727614, 0.728485]
+  task 3 (z=3.5, w=0.33): P_causal = [0.726179, 0.727038]
+  Sharp model ceiling (u=0): n_1,max = [98.26513715, 98.26513716], dp_max = [75.81189690, 75.81191628]
+  Sharp causal floor: n_1 >= 3, dp >= 4, 4 <= dp <= (4/3) n_1
+  Latent c=1.0 clamp iff (at u=1): w > w_crit = [0.91274664, 0.91274665] (z > [10.784333, 10.784334])
+  task0_row57: sup|g'| <= 90.50, sup|g''| <= 1953.12, err_n1 <= 0.0000003032, err_step <= 0.0000003454, n1_ref = [23.5239448, 23.5248580], n1_16k = [23.5244195, 23.5244196]
+  task3_row1594: sup|g'| <= 19.40, sup|g''| <= 150.20, err_n1 <= 0.0000000234, err_step <= 0.0000000324, n1_ref = [4.5744647, 4.5744785], n1_16k = [4.5744725, 4.5744726]
+  THEOREM 3 PASS
+=== THEOREM 4: Lossless Harvest Audit of jobs/PC-1018 (solve.cpp + 4 Shards) ===
+  task 0: causal=1515/2048, acausal=533/2048, expected=[1493.50, 1495.54] (se<=20.13), z=[0.967, 1.071]
+  task 1: causal=1492/2048, acausal=556/2048, expected=[1492.27, 1494.11] (se<=20.14), z=[-0.105, -0.013]
+  task 2: causal=1482/2048, acausal=566/2048, expected=[1490.15, 1491.94] (se<=20.16), z=[-0.495, -0.404]
+  task 3: causal=1506/2048, acausal=542/2048, expected=[1487.21, 1488.98] (se<=20.20), z=[0.843, 0.933]
+  worst_cmin: (task=0, row=1542) rep=0.22283450343, exact=[0.2227232143, 0.2227232144], |diff|=[0.0001112890, 0.0001112891]
+  worst_cmax: (task=1, row=1930) rep=0.4199908448, exact=[0.4200000000, 0.4200000001], |diff|=[0.0000091552, 0.0000091553]
+  closest causal margin to 1.0 (arb): (task=3, row=1494) out4=0.99991231876, exact_max=[0.9999123220, 0.9999123221], margin=[0.0000876779, 0.0000876780]
+  pooled causal=5995/8192 (73.1812%), acausal=2197/8192 (26.8188%), expected=[5963.15, 5970.55] (se<=40.31), z=[0.606, 0.792]
+  ALL     (n=8192): dp=[4.8748629033, med=32.64882977950, 75.801814501] | n1=[4.5744725121, med=35.80816733900, 98.242624042] | med_cmin=0.12100789996 | med_cmax=0.76964089669
+  CAUSAL  (n=5995): dp=[5.7322597575, med=34.27709514500, 75.801814501] | n1=[5.7931468827, med=39.57409161100, 98.242624042] | med_cmin=0.12174148476 | med_cmax=0.64062792893
+  ACAUSAL (n=2197): dp=[4.8748629033, med=27.93722715600, 72.900261292] | n1=[4.5744725121, med=27.03669223700, 82.468188603] | med_cmin=0.12022126397 | med_cmax=1.13549729770
+  median shift (pooled vs causal): dp=-4.7503% (causal/pooled +4.9872%), n1=-9.5161% (causal/pooled +10.5169%)
+  4/4 shards verified: raw=715765 B, gz=314128 B, 8192 rows, 0 misclassified, 0 clamp hits, 0 privacy hits
+  THEOREM 4 PASS
+=== TAMPER TESTS (8/8 invoking real verifier functions) ===
+  [PASS] T1_infeasible_kk_anchor: rejected (infeasible Komoltsev-Kurkela anchor pair: s_L <= s_bar <= s_H violated)
+  [PASS] T2_perturbed_latent_heat: rejected (claimed Q_max fails latent-heat identity)
+  [PASS] T3_n3lo_soft_negative_min: rejected (N3LO soft bracket minimum not strictly positive)
+  [PASS] T4_conformal_violation: rejected (conformal bound violated in tampered: c_s^2 not < 1/3)
+  [PASS] T5_shard_1byte_flip: rejected (raw_sha256 mismatch for task 0)
+  [PASS] T6_acausal_row_relabel: rejected (causal/acausal misclassification at task=0, row=-1)
+  [PASS] T7_upper_bound_round_down: rejected (upper bound violated for one_third: 0.333333333333 > 0.333333333)
+  [PASS] T8_privacy_leak_injected: rejected (privacy check failed in tampered.md)
+  8/8 tamper tests rejected cleanly
+=== PACKAGE PRIVACY & HYGIENE ===
+  8 text/source files verified: 0 CRLF, 0 trailing whitespace, 0 privacy hits
+ALL CHECKS PASSED

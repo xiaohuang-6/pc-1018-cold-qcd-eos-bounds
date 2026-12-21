@@ -1,0 +1,114 @@
+{
+  "problem": "PC-001018",
+  "problem_number": 1018,
+  "title": "Convex-coordinate thermodynamic bounds, cold pQCD benchmarks (mu_Q=mu_S=0), exact synthetic ODE theory, and lossless 8,192-row audit (partial result)",
+  "claim_type": "partial_result",
+  "which_open_part": "Establishes (1) Theorem 1: exact convex-coordinate bijection u=mu^(1+r), P(u)=p(u^(1/(1+r))) for causal stable cold EoSs (c_s^2 <= c_hi^2 = 1/r, allowing arbitrary first-order phase transitions), proving feasibility iff s_L <= s_bar <= s_H, recovering Komoltsev & Kurkela (2022) Eqs. (6)-(9), (11)-(14) and Appendix B, proving strict unimodality and unique global maximum Q_max = eps_H - eps_L - r*Delta_p at mu_c, proving non-identifiability of crossover vs first-order transitions at any interior mu_* with any Q in (0, Q(mu_*)], and extending to two-sided bounds 0 < c_lo^2 < c_hi^2 <= 1; (2) Theorem 2: exact mu_Q=mu_S=0 vs beta-equilibrium distinction (exact equivalence for massless Nf=3, broken by m_s > 0), analytic proof of O(alpha_s) 1-loop c_s^2 < 1/3 approaching 1/3 strictly from below, certified O(alpha_s^2) massless Nf=3 breakdown thresholds mu_0(X) ([2.213658, 2.213659], [1.238030, 1.238031], [0.680893, 0.680894] GeV for X=1,2,4), unconditional positivity of the Gorda et al. (2021) N3LO soft HTL term for all Lambda_h > 0 (bracket min [0.264478, 0.267260] at 1-sigma, [0.258914, 0.272824] at 5-sigma), exact closed-form fixed-n excluded (eps,p) areas for all 6 CET x pQCD pairs, certified [n_min,n_max] and [p_min,p_max] envelopes across mu_B in [1.0, 2.0] GeV, and pure vacuum-anchored (mu_Q=mu_S=0) bounds; (3) Theorem 3: exact analytical theory of the harvested synthetic ODE model incl. certified causal probabilities P_causal(w), 100% superconformal violation, sharp u=0 ceilings, latent c=1.0 clamp threshold w_crit in [0.91274664, 0.91274665] (z > [10.784333, 10.784334]), and certified O(1/N^2) quadrature bounds incl. the half-interval sup|g'|/(8N^2) term; and (4) Theorem 4: lossless audit of solve.cpp (2,207 B, SHA-256 77ed524c...1c43) and 4 deterministic gzip-9 shards (715,765 B raw -> 314,128 B gz, 8,192 rows, 4/4 byte-exact C++ replay, 0 misclassifications, 0 privacy hits) cataloging 6 defects incl. 2,197/8,192 (26.8188%) acausal rows, O(1/N) endpoint bias up to [0.0001112890, 0.0001112891] in out3, and pooled median shifts of -4.7503% (dp) and -9.5161% (n1) vs the causal subset.",
+  "main_results": {
+    "theorem1_convex_kk_theory": {
+      "rational_r1_uc_Qmax": [3, 3],
+      "rational_r3_2_uc_Qmax_enclosure": ["[12.999999, 13.000001]", "[12.999999, 13.000001]"],
+      "two_sided_r1_1_r2_2_I_bot": "[21.666666, 21.666667]",
+      "two_sided_r1_1_r2_2_I_top": "[28.666666, 28.666667]"
+    },
+    "theorem2_pqcd_and_envelope": {
+      "alpha_s_2GeV_2loop": "[0.299447, 0.299448]",
+      "Nf3_massless_mu0_X1_GeV": "[2.213658, 2.213659]",
+      "Nf3_massless_mu0_X2_GeV": "[1.238030, 1.238031]",
+      "Nf3_massless_mu0_X4_GeV": "[0.680893, 0.680894]",
+      "Nf3_massless_p_int_2p6GeV_X1_MeV_fm3": "[641.734, 641.735]",
+      "Nf3_massless_p_int_2p6GeV_X2_MeV_fm3": "[3155.561, 3155.564]",
+      "Nf3_massless_p_int_2p6GeV_X4_MeV_fm3": "[4042.713, 4042.717]",
+      "n3lo_soft_bracket_min_1sigma": "[0.264478, 0.267260]",
+      "n3lo_soft_bracket_min_5sigma": "[0.258914, 0.272824]",
+      "n3lo_soft_Lambda_h_PMS_over_mE": "[0.274824, 0.274914]",
+      "n3lo_soft_shift_2p6GeV_X1_MeV_fm3": "[700.434, 707.802]",
+      "n3lo_soft_shift_2p6GeV_X2_MeV_fm3": "[93.220, 94.201]",
+      "n3lo_soft_shift_2p6GeV_X4_MeV_fm3": "[33.354, 33.706]",
+      "stiff_X1_excl_5ns_pct": "[63.9688, 63.9689]",
+      "soft_X1_excl_5ns_pct": "[62.7678, 62.7679]",
+      "stiff_X2_excl_3_5_10ns_pct": ["[32.9115, 32.9116]", "[75.3563, 75.3564]", "[93.4490, 93.4491]"],
+      "stiff_X2_muB_1GeV_p_MeV_fm3": "[7.45, 32.19]",
+      "stiff_X2_muB_2GeV_p_MeV_fm3": "[388.92, 2006.57]",
+      "stiff_X2_mu_c_MeV": "[1975.69, 1975.70]",
+      "stiff_X2_Q_max_MeV_fm3": "[9010.95, 9010.96]",
+      "vac_X2_muB_2GeV_p_MeV_fm3": "[0.00, 1867.20]",
+      "vac_X4_muB_2GeV_p_MeV_fm3": "[515.37, 2392.15]"
+    },
+    "theorem3_toy_model_theory": {
+      "P_causal_task0_w0p09": "[0.729252, 0.730241]",
+      "P_causal_task1_w0p17": "[0.728649, 0.729544]",
+      "P_causal_task2_w0p25": "[0.727614, 0.728485]",
+      "P_causal_task3_w0p33": "[0.726179, 0.727038]",
+      "n1_max_u0": "[98.26513715, 98.26513716]",
+      "dp_max_u0": "[75.81189690, 75.81191628]",
+      "w_crit_clamp": "[0.91274664, 0.91274665]",
+      "z_crit_clamp": "[10.784333, 10.784334]"
+    },
+    "theorem4_harvest_audit": {
+      "solver_cpp_bytes": 2207,
+      "solver_cpp_sha256": "77ed524c54c6a5517a4bdb4c3bb4e0913df9c607fa550957b9c2449c584a1c43",
+      "shards": 4,
+      "raw_bytes_total": 715765,
+      "gz_bytes_total": 314128,
+      "rows_total": 8192,
+      "causal_rows": 5995,
+      "acausal_rows": 2197,
+      "acausal_fraction_pct": "26.8188",
+      "pooled_z_score": "[0.606, 0.792]",
+      "superconformal_rows": 8192,
+      "misclassified_rows": 0,
+      "clamp_hits": 0,
+      "closest_causal_margin": "[0.0000876779, 0.0000876780]",
+      "worst_cmin_abs_diff": "[0.0001112890, 0.0001112891]",
+      "worst_cmax_abs_diff": "[0.0000091552, 0.0000091553]",
+      "exact_median_dp_all": "32.64882977950",
+      "exact_median_dp_causal": "34.27709514500",
+      "exact_median_n1_all": "35.80816733900",
+      "exact_median_n1_causal": "39.57409161100",
+      "median_shift_pooled_vs_causal_dp_pct": "-4.7503",
+      "median_shift_pooled_vs_causal_n1_pct": "-9.5161"
+    }
+  },
+  "honest_limits": [
+    "Does not determine vacuum-subtracted p(mu_B) from first-principles nonperturbative three-color QCD with physical u, d, s quark masses across mu_B in [1.0, 2.0] GeV at mu_Q = mu_S = 0.",
+    "Does not bypass the fermion sign problem or deliver continuum and thermodynamic limits.",
+    "Does not resolve the location or order of nonanalyticities inside [1.0, 2.0] GeV (Theorem 1 proves non-identifiability from endpoint anchors, thermodynamic stability, and causality alone).",
+    "Komoltsev & Kurkela (2022) Table I anchors are beta-equilibrated charge-neutral matter, explicitly distinguished from exact mu_Q = mu_S = 0 massive-strange QCD."
+  ],
+  "verification": {
+    "command": "sh verify.sh",
+    "deps": ["python3", "python-flint (arb)"],
+    "tamper_tests_passed": "8/8",
+    "privacy_hits": 0,
+    "deterministic": true,
+    "cpp_byte_exact_replay": "4/4"
+  },
+  "overlap_check": {
+    "commons_founding_other_solutions": 0,
+    "commons_contributions_hits": 0,
+    "github_openrsi_hits": 0
+  },
+  "references": [
+    {"arxiv": "0912.1856v2", "doi": "10.1103/PhysRevD.81.105021", "citation": "Kurkela, Romatschke, Vuorinen, Phys. Rev. D 81, 105021 (2010)"},
+    {"arxiv": "1311.5154v2", "doi": "10.1088/2041-8205/781/2/L25", "citation": "Fraga, Kurkela, Vuorinen, Astrophys. J. 781, L25 (2014)"},
+    {"arxiv": "2103.05658v2", "doi": "10.1103/PhysRevLett.127.162003", "citation": "Gorda, Kurkela, Paatelainen, Sappi, Vuorinen, Phys. Rev. Lett. 127, 162003 (2021)"},
+    {"arxiv": "2111.05350v2", "doi": "10.1103/PhysRevLett.128.202701", "citation": "Komoltsev, Kurkela, Phys. Rev. Lett. 128, 202701 (2022)"},
+    {"arxiv": "2410.19678v3", "doi": "10.1140/epjc/s10052-026-15340-9", "citation": "Bai, Chen, Eur. Phys. J. C 86, 147 (2026)"},
+    {"arxiv": "2303.02579v1", "doi": "10.1016/j.nuclphysa.2024.122874", "citation": "Achenbach et al., Nucl. Phys. A 1047, 122874 (2024)"}
+  ],
+  "files": [
+    "README.md",
+    "proof.md",
+    "log.md",
+    "candidate.json",
+    "solve.cpp",
+    "verify.py",
+    "verify.sh",
+    "check_output.txt",
+    "data/results_0.json.gz",
+    "data/results_1.json.gz",
+    "data/results_2.json.gz",
+    "data/results_3.json.gz"
+  ]
+}
