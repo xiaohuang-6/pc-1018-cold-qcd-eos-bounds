@@ -81,7 +81,7 @@ HBAR_C_GEV_FM = arb("0.1973269804")
 N_SAT_FM3 = arb("0.16")
 LAMBDA_MSBAR_GEV = arb("0.378")  # Kurkela, Romatschke, Vuorinen (2010), Sec. II.B
 
-# Komoltsev & Kurkela (2022), PRL 128, 202701, Table I (mu in MeV, n in fm^-3, p in MeV/fm^3)
+# Komoltsev & Kurkela (2022), PRL 128, 202701 / arXiv:2111.05350v2, Table I (mu in MeV, n in fm^-3, p in MeV/fm^3)
 CET_ANCHORS: Dict[str, Tuple[arb, arb, arb]] = {
     "soft": (arb("966"), arb("0.176"), arb("2.163")),
     "stiff": (arb("978"), arb("0.176"), arb("3.542")),
@@ -579,6 +579,33 @@ def exact_fixed_n_area(
     return a_yes, a_no
 
 
+def verify_two_sided_feasibility(
+    muL: arb, muH: arb, kL: arb, kH: arb, r1: arb, r2: arb, dp: arb
+) -> Tuple[arb, arb, arb, arb, arb]:
+    """Verify domain (mu_L > 0, k_L > 0 i.e. n_L > 0) and two-sided c_lo^2 < c_hi^2 <= 1 bounds."""
+    require(bool(muL.lower() > 0) and bool(muH.lower() > muL.upper()), "two-sided bounds require 0 < mu_L < mu_H")
+    require(bool(r1.lower() >= 1) and bool(r2.lower() > r1.upper()), "two-sided bounds require 1 <= r1 < r2")
+    require(bool(kL.lower() > 0), "two-sided bounds require k_L > 0 (n_L > 0) so u_bot, u_top avoid 0/0")
+    gamma = (r2 - r1) / (1 + r1)
+    uL = muL ** (1 + r1)
+    uH = muH ** (1 + r1)
+    ratio_max = kL * ((uH / uL) ** gamma)
+    require(
+        bool(kL.upper() <= kH.lower()) and bool(kH.upper() <= ratio_max.lower()),
+        "two-sided endpoint slope inequality violated: k_L <= k_H <= k_L*(u_H/u_L)^gamma",
+    )
+    u_bot = uH * ((kL / kH) ** (1 / gamma))
+    u_top = uL * ((kH / kL) ** (1 / gamma))
+    I_bot = kL * (u_bot - uL) + (kH / (uH ** gamma)) * (uH ** (1 + gamma) - u_bot ** (1 + gamma)) / (1 + gamma)
+    I_top = (kL / (uL ** gamma)) * (u_top ** (1 + gamma) - uL ** (1 + gamma)) / (1 + gamma) + kH * (uH - u_top)
+    area = (1 + r1) * dp
+    require(
+        bool(I_bot.upper() <= area.lower()) and bool(area.upper() <= I_top.lower()),
+        "two-sided area inequality violated: I_bot <= (1+r1)*Delta_p <= I_top",
+    )
+    return gamma, u_bot, u_top, I_bot, I_top
+
+
 def verify_theorem1() -> None:
     print("=== THEOREM 1: Convex-Coordinate Reformulation & Komoltsev-Kurkela Theory ===")
     # Check exact agreement on a concrete rational test anchor with r=1 and r=2
@@ -587,7 +614,7 @@ def verify_theorem1() -> None:
     require(d1["uc"] == arb(3), "rational r=1 u_c check failed")
     require(d1["Qmax"] == arb(3), "rational r=1 Q_max check failed")
     check_latent_heat_identity(d1, arb(3))
-    # Check Q(mu) unimodality across [muL, muH]
+    # Check Q(mu) strict unimodality across [muL, muH] for mu_L > 0 (unique global maximizer mu_c)
     q_prev = arb(-1)
     for k in range(1, 20):
         mu = arb(1) + arb(k) * (d1["muc"] - arb(1)) / 20
@@ -604,6 +631,26 @@ def verify_theorem1() -> None:
         require(bool(pmin <= pmax), "pmin > pmax on right")
         require(bool(qmu < q_prev), "Q(mu) not strictly decreasing for mu > mu_c")
         q_prev = qmu
+    # Regression check: mu_L = n_L = 0 (u_L = s_L = 0) => Q(mu) strictly increases on [0, mu_c],
+    # then equals Q_max = mu_H*n_H - (1+r)*(p_H - p_L) identically across all of [mu_c, mu_H]
+    d0 = verify_kk_witness(arb(0), arb(0), arb(0), arb(3), arb(6), arb(7), arb(1))
+    require(d0["uc"] == arb(2) and d0["Qmax"] == arb(4), "mu_L=0 rational check failed")
+    check_latent_heat_identity(d0, arb(4))
+    q_prev0 = arb(-1)
+    for k in range(0, 20):
+        mu = arb(k) * d0["muc"] / 20
+        _, _, pmin0, pmax0, qmu0 = kk_envelope_at_mu(d0, mu)
+        require(bool(pmin0 <= pmax0), "pmin > pmax on left (mu_L=0)")
+        require(bool(qmu0 > q_prev0), "Q(mu) not strictly increasing on [0, mu_c) for mu_L=0")
+        q_prev0 = qmu0
+    for k in range(0, 21):
+        mu = arb(3) if k == 20 else d0["muc"] + arb(k) * (arb(3) - d0["muc"]) / 20
+        _, _, pmin0, pmax0, qmu0 = kk_envelope_at_mu(d0, mu)
+        if k < 20:
+            require(bool(pmin0 <= pmax0), "pmin > pmax on right (mu_L=0)")
+        else:
+            require(bool(pmin0.overlaps(pmax0)) and bool(pmin0.overlaps(arb(7))), "endpoint pmin/pmax mismatch at mu_H (mu_L=0)")
+        require(abs(qmu0 - d0["Qmax"]) < arb("1e-90"), "Q(mu) not constant == Q_max on [mu_c, mu_H] for mu_L=0")
     # Check fixed-(mu0, n0) upper pressure bound at u0=4 (mu0=2), n0=4 (s0=1 > sbar=7/8)
     mu0, n0 = arb(2), arb(4)
     u0 = mu0 * mu0
@@ -616,20 +663,23 @@ def verify_theorem1() -> None:
     check_latent_heat_identity(d2, d2["Qmax"])
     # Check two-sided (0 < c_lo^2 < c_hi^2 <= 1) feasibility on rational example: r1=1, r2=2 => gamma=1/2
     r1, r2 = arb(1), arb(2)
-    gamma = (r2 - r1) / (1 + r1)
-    uL, uH = arb(1), arb(16)
-    kL, kH = arb(1), arb(2)
-    require(bool(kL <= kH) and bool(kH <= kL * ((uH / uL) ** gamma)), "two-sided endpoint check")
-    # Exact closed-form integrals of f_bot = max(kL, kH*(u/uH)^gamma) and f_top = min(kH, kL*(u/uL)^gamma)
-    u_bot = uH * ((kL / kH) ** (1 / gamma))  # 16 * (1/4) = 4
-    u_top = uL * ((kH / kL) ** (1 / gamma))  # 1 * 4 = 4
-    I_bot = kL * (u_bot - uL) + (kH / (uH ** gamma)) * (uH ** (1 + gamma) - u_bot ** (1 + gamma)) / (1 + gamma)
-    I_top = (kL / (uL ** gamma)) * (u_top ** (1 + gamma) - uL ** (1 + gamma)) / (1 + gamma) + kH * (uH - u_top)
+    # mu_L=1, mu_H=4 => u_L=1, u_H=16; k_L=1, k_H=2; mid area (I_bot + I_top)/2 = 75/6 = 12.5 => dp = 12.5/2
+    gamma, u_bot, u_top, I_bot, I_top = verify_two_sided_feasibility(
+        arb(1), arb(4), arb(1), arb(2), r1, r2, arb("12.5")
+    )
     require(u_bot == arb(4) and u_top == arb(4), "two-sided switch check")
     require(bool(I_bot < I_top), "two-sided integral ordering")
-    print(f"  Exact rational check (r=1): u_c=3, Q_max=3, Q unimodal (39/39 strict steps), smooth & jump witnesses verified")
+    # Regression check: k_L = 0 (n_L = 0) must be rejected to prevent 0/0 in u_bot, u_top
+    kL_zero_rejected = False
+    try:
+        verify_two_sided_feasibility(arb(1), arb(4), arb(0), arb(0), r1, r2, arb(0))
+    except VerificationError:
+        kL_zero_rejected = True
+    require(kL_zero_rejected, "two-sided domain guard failed to reject k_L=0")
+    print(f"  Exact rational check (r=1, mu_L=1>0): u_c=3, Q_max=3, Q strictly unimodal (39/39 steps), unique max verified")
+    print(f"  Degenerate check (r=1, mu_L=n_L=0): u_c=2, Q_max=4, Q strictly inc [0,mu_c) & constant Q_max on [mu_c,mu_H] (21/21 pts)")
     print(f"  Exact rational check (r=3/2): u_c={enc_dec(d2['uc'], 6)}, Q_max={enc_dec(d2['Qmax'], 6)}")
-    print(f"  Two-sided [r1=1, r2=2] (gamma=1/2): u_bot=u_top=4, I_bot={enc_dec(I_bot, 6)}, I_top={enc_dec(I_top, 6)}")
+    print(f"  Two-sided [r1=1, r2=2] (gamma=1/2, k_L=1>0): u_bot=u_top=4, I_bot={enc_dec(I_bot, 6)}, I_top={enc_dec(I_top, 6)}, k_L=0 rejected")
     print("  THEOREM 1 PASS")
 
 
@@ -659,7 +709,7 @@ def alpha_s_2loop_jet(bar_lam: Jet2) -> Jet2:
 
 
 def nB2_massless_Nf3_jet(muB: Jet2, X: arb) -> Jet2:
-    """Kurkela-Romatschke-Vuorinen (2010) Sec. IV.B (Nf=3, mu_Q=mu_S=0) in fm^-3."""
+    """KRV (2010) Sec. IV.B Eq. (59) (Nf=3, mu_Q=mu_S=0, fixed point 0.369165 & Lambda=0.378 GeV) in fm^-3."""
     pi = arb.pi()
     conv_n = arb(1) / (HBAR_C_GEV_FM ** 3)
     muq = muB / 3
@@ -675,7 +725,19 @@ def verify_theorem2() -> None:
     b0 = arb(9)
     conv_p = arb(1000) / (HBAR_C_GEV_FM ** 3)
 
-    # 1. alpha_s(2 GeV) cross-check against KRV (2010) Sec. II.B (0.2994)
+    # 0. Exact Theorem 2.1 charge-density identity for physical m_u < m_d < m_s (n_u > n_d > n_s)
+    nu_p, nd_p, ns_p = Fraction(3), Fraction(2), Fraction(1)
+    nQ_p = Fraction(2, 3) * nu_p - Fraction(1, 3) * nd_p - Fraction(1, 3) * ns_p
+    require(
+        nQ_p == (2 * nu_p - nd_p - ns_p) / 3 and nQ_p > (nd_p - ns_p) / 3 > 0,
+        "physical m_u < m_d < m_s charge-density inequality failed",
+    )
+    nu_sym, nd_sym, ns_sym = Fraction(2), Fraction(2), Fraction(1)
+    nQ_sym = (2 * nu_sym - nd_sym - ns_sym) / 3
+    require(nQ_sym == (nd_sym - ns_sym) / 3 > 0, "isospin-symmetric m_u = m_d charge-density equality failed")
+    print("  Theorem 2.1 charge identity: n_Q=(2 n_u - n_d - n_s)/3 > (n_d - n_s)/3 > 0 (eq. iff m_u=m_d) verified")
+
+    # 1. alpha_s(2 GeV) cross-check against KRV (2010) Sec. II.B (0.2994; fixed central Lambda=0.378 GeV)
     a2 = alpha_s_2loop_jet(Jet2(arb(2))).a
     print(f"  alpha_s(2.0 GeV, 2-loop, Lambda=0.378 GeV) = {enc_dec(a2, 6)}")
     require(abs(a2 - arb("0.2994")) < arb("1e-4"), "alpha_s(2 GeV) mismatch")
@@ -704,7 +766,8 @@ def verify_theorem2() -> None:
         verify_o1_conformal_bound(cs2_1, ap1, f"O(as) muB={muB_s} X=1")
     print("  O(alpha_s) 1-loop c_s^2 < 1/3 verified on all checked (mu_B, X) points")
 
-    # 3. Exact O(alpha_s^2) massless Nf=3 thresholds mu_0(X) and c_s^2(2.6 GeV, X)
+    # 3. O(alpha_s^2) massless Nf=3 thresholds (conditional on fixed Lambda=0.378 GeV & truncated 0.369165, KRV 2010 Eq. 59)
+    print("  [Conditional on fixed point inputs: Lambda_MSbar=0.378 GeV, truncated 0.369165 (KRV 2010 Eq. 59), B=0]")
     mu0_map: Dict[int, arb] = {}
     p_int_map: Dict[int, arb] = {}
     n_26_map: Dict[int, arb] = {}
@@ -745,7 +808,9 @@ def verify_theorem2() -> None:
     require(bool(mu0_map[1].lower() > arb("2.0")), "mu_0(X=1) must exceed entire [1.0, 2.0] GeV interval")
     require(bool(arb("1.0") < mu0_map[2].lower()) and bool(mu0_map[2].upper() < arb("2.0")), "mu_0(X=2) inside [1,2]")
 
-    # 4. N3LO soft term unconditional positivity (Gorda et al. 2021, PRL 127, 162003, Eqs. 4-5 & Table I)
+    # 4. N3LO soft term strict positivity conditional on quoted Table I boxes (Gorda et al. 2021, PRL 127, 162003,
+    #    Eqs. 4-5, Table I; note Gorda et al. already noted alpha_s^3 p_3^s > 0 in Results discussion of Fig. 3
+    #    and Lambda_h^PMS / m_E ~ 0.275 in Fig. 3 caption)
     p_m2 = arb(11) / (6 * pi)
     p_m1 = arb("1.50731", "0.00019")
     p_0 = arb("2.2125", "0.0009")
@@ -754,14 +819,14 @@ def verify_theorem2() -> None:
         p_m2, arb("1.50731", "0.00095"), arb("2.2125", "0.0045")
     )
     Lh_pms = (-p_m1 / (2 * p_m2)).exp()
-    print(f"  N3LO soft bracket min (1-sigma box) = {enc_dec(bracket_1s, 6)}, (5-sigma box) = {enc_dec(bracket_5s, 6)}")
-    print(f"  Lambda_h^PMS / m_E = {enc_dec(Lh_pms, 6)}")
+    print(f"  N3LO soft bracket min [conditional on Table I boxes] (1-sigma) = {enc_dec(bracket_1s, 6)}, (5-sigma) = {enc_dec(bracket_5s, 6)}")
+    print(f"  Lambda_h^PMS / m_E [conditional on Table I 1-sigma] = {enc_dec(Lh_pms, 6)}")
     for X_int in [1, 2, 4]:
         muq = arb("2.6") / 3
         a = alpha_s_2loop_jet(Jet2(arb(X_int) * muq)).a
         mE2 = (2 * a / pi) * 3 * muq * muq
         p3s = (a * 3 * 8 * mE2 * mE2 / ((8 * pi) ** 2)) * bracket_1s * conv_p
-        print(f"  N3LO soft shift (2.6 GeV, X={X_int}, PMS, 1-sigma) = {enc_dec(p3s, 3)} MeV/fm^3")
+        print(f"  N3LO soft shift (2.6 GeV, X={X_int}, PMS, 1-sigma, fixed Lambda=0.378) = {enc_dec(p3s, 3)} MeV/fm^3")
 
     # 5. Model-independent Komoltsev-Kurkela envelope across [1.0, 2.0] GeV (all 6 CET x pQCD pairs)
     print("  --- Komoltsev-Kurkela (2022) Table I Anchors: Envelope Summary ---")
@@ -795,7 +860,9 @@ def verify_theorem2() -> None:
                     )
 
     # 6. Pure vacuum-anchored (mu_Q=mu_S=0, mu_L=0, n_L=0, p_L=0) bound to Nf=3 massless p_int(2.6 GeV)
-    print("  --- Pure Vacuum-Anchored (mu_Q=mu_S=0, zero CET input) ---")
+    #    (conditional on fixed inputs of step 3; for mu_L=0, Q(mu)=Q_max constantly on [mu_c, mu_H],
+    #    so mu_c is the smallest, not unique, global maximizer of Q(mu))
+    print("  --- Pure Vacuum-Anchored (mu_Q=mu_S=0, zero CET input; conditional on step 3 fixed inputs) ---")
     for X_int in [2, 4]:
         mH = arb("2600")
         nH = n_26_map[X_int]
@@ -807,7 +874,12 @@ def verify_theorem2() -> None:
         sbar = pH / (mH * mH)
         muc_v = (mH * mH - pH / sH).sqrt()
         Qmax_v = mH * nH - 2 * pH
-        print(f"  vac X={X_int}: mu_c={enc_dec(muc_v, 2)} MeV, Q_max={enc_dec(Qmax_v, 2)} MeV/fm^3")
+        # Verify Q(mu) == Q_max constantly across [mu_c, mu_H] (mu_c is the smallest maximizer)
+        for frac in [arb(0), arb("0.25"), arb("0.5"), arb("0.75"), arb(1)]:
+            mu_chk = muc_v.upper() + frac * (mH - muc_v.upper())
+            q_chk = kk_envelope_at_mu(dv, mu_chk)[4]
+            require(bool(q_chk.overlaps(Qmax_v)), f"vac X={X_int} Q(mu) fails constancy on [mu_c, mu_H]")
+        print(f"  vac X={X_int}: mu_c={enc_dec(muc_v, 2)} MeV (smallest max of Q), Q_max={enc_dec(Qmax_v, 2)} MeV/fm^3 (Q constant on [mu_c, mu_H])")
         for mg in ["1.0", "1.5", "2.0"]:
             m = arb(mg) * 1000
             u = m * m
